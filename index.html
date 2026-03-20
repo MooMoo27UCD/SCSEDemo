@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Supply Chain Capability Dashboard</title>
+  <style>
+    :root {
+      --bg: #f3f6fb;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --line: #d8e0ea;
+      --line-2: #e7edf5;
+      --primary: #2563eb;
+      --primary-2: #1d4ed8;
+      --primary-soft: #eaf2ff;
+      --good-bg: #e8f5ec;
+      --good-text: #166534;
+      --warn-bg: #fff4db;
+      --warn-text: #92400e;
+      --bad-bg: #fde8e8;
+      --bad-text: #b91c1c;
+      --shadow: 0 6px 18px rgba(31, 41, 55, 0.08);
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: Inter, Segoe UI, Arial, sans-serif;
+      margin: 0;
+      padding: 28px;
+      background: linear-gradient(180deg, #f7f9fc 0%, #eef3f9 100%);
+      color: var(--text);
+    }
+
+    h1 {
+      margin: 0 0 20px;
+      font-size: 36px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #111827;
+    }
+
+    h3 {
+      margin: 0 0 14px;
+      font-size: 16px;
+      font-weight: 700;
+      color: #111827;
+    }
+
+    .card {
+      background: var(--surface);
+      padding: 18px 18px 16px;
+      border-radius: var(--radius);
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--line-2);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      margin-top: 8px;
+      overflow: hidden;
+      border: 1px solid var(--line-2);
+      border-radius: 12px;
+      background: white;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line-2);
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    th {
+      background: #f5f8fc;
+      color: #374151;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    tbody tr:hover td {
+      background: #fafcff;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .high-gap {
+      background: var(--bad-bg) !important;
+      color: var(--bad-text);
+      font-weight: 700;
+    }
+
+    .medium-gap {
+      background: var(--warn-bg) !important;
+      color: var(--warn-text);
+      font-weight: 700;
+    }
+
+    .low-gap {
+      background: var(--good-bg) !important;
+      color: var(--good-text);
+      font-weight: 700;
+    }
+
+    .filters {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    select, button {
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: white;
+      color: var(--text);
+      font-size: 14px;
+      transition: all 0.15s ease;
+    }
+
+    select:focus, button:focus, textarea:focus {
+      outline: 2px solid rgba(37, 99, 235, 0.15);
+      outline-offset: 1px;
+      border-color: var(--primary);
+    }
+
+    button {
+      background: var(--primary-soft);
+      color: var(--primary-2);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #dbeafe;
+      border-color: #bfd4ff;
+    }
+
+    .kpi {
+      font-size: 20px;
+      font-weight: 800;
+      color: #111827;
+    }
+
+    .summary {
+      line-height: 1.7;
+      color: var(--text);
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 6px 10px;
+      border-radius: 999px;
+      margin: 4px 6px 0 0;
+      background: var(--primary-soft);
+      color: var(--primary-2);
+      border: 1px solid #d7e6ff;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    textarea {
+      width: 100%;
+      height: 180px;
+      margin-top: 10px;
+      font-family: Inter, Segoe UI, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.6;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 14px;
+      background: var(--surface-2);
+      color: var(--text);
+      resize: vertical;
+    }
+
+    code {
+      background: #f3f4f6;
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 0.95em;
+    }
+
+    ul {
+      margin-top: 8px;
+      padding-left: 20px;
+    }
+  </style>
+</head>
+<body>
+
+<h1>Supply Chain Capability Dashboard</h1>
+
+<div class="card">
+  <h3>Demo Guide</h3>
+  <button onclick="toggleHowToUse()">How to Use this Demo</button>
+  <div id="howToUsePanel" style="display:none; margin-top:12px; line-height:1.6;">
+    <p><strong>Purpose:</strong> This dashboard is designed to centralize supply chain capability data, evaluate role readiness, prioritize gaps by business impact, map those gaps to GSC Academy learning pathways, and generate leadership-ready recommendations.</p>
+    <p><strong>Getting started:</strong> Begin by clicking <strong>Load Built-in Sample Data</strong> to populate the dashboard with example data, or upload a CSV file with the following columns: <code>Family</code>, <code>Role</code>, <code>Level</code>, <code>Skill</code>, <code>Expected</code>, and <code>Current</code>.</p>
+    <p><strong>Inputs:</strong> The main inputs are the uploaded or built-in dataset, the <strong>Family</strong> and <strong>Role</strong> filters, the editable <strong>Weight</strong> field (business importance, 1–3), and the editable <strong>Current</strong> skill level field (1–5). Adjusting Weight or Current updates the analysis in real time.</p>
+    <p><strong>Outputs:</strong> The dashboard produces <strong>weighted readiness by role</strong>, identifies <strong>top impact gaps</strong>, recommends <strong>priority actions</strong>, generates <strong>role-based learning pathways</strong>, and creates an <strong>executive summary</strong> for leadership review.</p>
+    <p><strong>How each section works:</strong></p>
+    <ul>
+      <li><strong>Weighted Readiness (by Role):</strong> Shows readiness scores after accounting for both expected skill levels and business importance weights.</li>
+      <li><strong>AI Insights (Impact-Based):</strong> Highlights the highest-priority gaps using impact scoring and lists recommended actions.</li>
+      <li><strong>Executive Summary:</strong> Generates a concise leadership-ready summary of key findings, recommendations, and next steps. The summary can be copied directly to the clipboard.</li>
+      <li><strong>Learning Pathways (GSC Academy):</strong> Maps remaining gaps to suggested training modules by role.</li>
+      <li><strong>Role & Skill Data:</strong> Functions as an editable skills matrix by family, role, and level.</li>
+    </ul>
+    <p><strong>How this aligns to the deliverables:</strong></p>
+    <ul>
+      <li><strong>Draft job family framework and role summaries:</strong> Family, role, level, and skill data are organized in a structured format.</li>
+      <li><strong>Skills matrix aligned to job families and role levels:</strong> The editable table serves as a working competency matrix.</li>
+      <li><strong>Proposed GSC Academy curriculum structure and learning pathways:</strong> Skill gaps automatically map to training modules by role.</li>
+      <li><strong>Final presentation summarizing analysis, recommendations, and next steps:</strong> The executive summary converts the analysis into a leadership-ready narrative.</li>
+    </ul>
+    <p><strong>Suggested usage flow:</strong> 1) load sample data or upload a CSV, 2) review weighted readiness and top impact gaps, 3) adjust Weight or Current values to test different scenarios, 4) review how learning pathways change, and 5) generate the executive summary.</p>
+  </div>
+</div>
+
+<div class="card">
+  <h3>Load Data</h3>
+  <button onclick="loadSampleData()">Load Built-in Sample Data</button>
+  <input type="file" id="fileInput" accept=".csv" />
+  <button onclick="downloadCSV()">Download Sample CSV</button>
+</div>
+
+<div class="card">
+  <h3>Filters</h3>
+  <div class="filters">
+    <select id="familyFilter"><option value="All">All Families</option></select>
+    <select id="roleFilter"><option value="All">All Roles</option></select>
+  </div>
+</div>
+
+<div class="card">
+  <h3>Weighted Readiness (by Role)</h3>
+  <table id="readinessTable">
+    <thead>
+      <tr>
+        <th>Family</th>
+        <th>Role</th>
+        <th>Weighted Readiness (%)</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+</div>
+
+<div class="card">
+  <h3>AI Insights (Impact-Based)</h3>
+  <div id="insights" class="summary"></div>
+</div>
+
+<div class="card">
+  <h3>Executive Summary (Leadership View)</h3>
+  <button onclick="generateSummary()">Generate Summary</button>
+  <button onclick="copySummary()">Copy to Clipboard</button>
+  <textarea id="execSummary" placeholder="Click 'Generate Summary' after loading data."></textarea>
+</div>
+
+<div class="card">
+  <h3>Learning Pathways (GSC Academy)</h3>
+  <div id="learning"></div>
+</div>
+
+<div class="card">
+  <h3>Role & Skill Data</h3>
+  <table id="dataTable">
+    <thead>
+      <tr>
+        <th>Family</th>
+        <th>Role</th>
+        <th>Level</th>
+        <th>Skill</th>
+        <th>Weight</th>
+        <th>Expected</th>
+        <th>Current</th>
+        <th>Gap</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+</div>
+
+<script>
+const sampleCSV = `Family,Role,Level,Skill,Expected,Current
+Planning,Supply Planner,Senior,Excel,4,3
+Planning,Supply Planner,Senior,S&OP,4,2
+Planning,Production Planner,Associate,Capacity Planning,3,2
+Logistics,Warehouse Manager,Manager,Inventory Control,4,3
+Logistics,Warehouse Manager,Manager,Power BI,3,1
+Procurement,Buyer,Associate,Supplier Management,4,3
+Procurement,Buyer,Associate,Risk Assessment,4,2
+SC Excellence,Process Analyst,Senior,Process Mapping,4,2
+SC Excellence,Process Analyst,Senior,Data Analysis,4,3`;
+
+const skillToTraining = {
+  "Excel": ["Excel Intermediate", "Excel Advanced"],
+  "S&OP": ["S&OP Fundamentals", "Scenario Planning"],
+  "Capacity Planning": ["Capacity Modeling", "Forecast Optimization"],
+  "Power BI": ["Power BI Basics", "Dashboard Design"],
+  "Inventory Control": ["Inventory Optimization", "Safety Stock Modeling"],
+  "Supplier Management": ["Supplier Strategy", "Negotiation Skills"],
+  "Risk Assessment": ["Risk Modeling", "Mitigation Strategy"],
+  "Process Mapping": ["Lean Six Sigma", "Process Optimization"],
+  "Data Analysis": ["Data Analysis Fundamentals", "Advanced Analytics"]
+};
+
+let rawData = [];
+
+document.getElementById('fileInput').addEventListener('change', handleFile);
+document.getElementById('familyFilter').onchange = render;
+document.getElementById('roleFilter').onchange = render;
+
+function loadSampleData() { parseCSV(sampleCSV); }
+
+function downloadCSV() {
+  const blob = new Blob([sampleCSV], { type: 'text/csv' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'sample_data.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function handleFile(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = evt => parseCSV(evt.target.result);
+  reader.readAsText(file);
+}
+
+function parseCSVLine(line) {
+  const result = [];
+  let current = '';
+  let inQuotes = false;
+
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    const next = line[i + 1];
+
+    if (ch === '"') {
+      if (inQuotes && next === '"') {
+        current += '"';
+        i++;
+      } else {
+        inQuotes = !inQuotes;
+      }
+    } else if (ch === ',' && !inQuotes) {
+      result.push(current.trim());
+      current = '';
+    } else {
+      current += ch;
+    }
+  }
+
+  result.push(current.trim());
+  return result;
+}
+
+function parseCSV(text) {
+  const lines = text
+    .replace(/\uFEFF/g, '')
+    .split(/\r?\n/)
+    .filter(line => line.trim() !== '');
+
+  if (lines.length < 2) {
+    rawData = [];
+    populateFilters();
+    render();
+    return;
+  }
+
+  const headers = parseCSVLine(lines[0]).map(h => h.trim());
+  const required = ['Family', 'Role', 'Level', 'Skill', 'Expected', 'Current'];
+  const missing = required.filter(col => !headers.includes(col));
+
+  if (missing.length > 0) {
+    alert(`Missing required CSV columns: ${missing.join(', ')}`);
+    return;
+  }
+
+  rawData = lines.slice(1).map(line => {
+    const values = parseCSVLine(line);
+    const obj = {};
+    headers.forEach((h, i) => obj[h] = (values[i] ?? '').trim());
+
+    obj.Expected = Number(obj.Expected);
+    obj.Current = Number(obj.Current);
+    obj.Weight = Number(obj.Weight) || 2;
+    obj.Gap = obj.Expected - obj.Current;
+    return obj;
+  }).filter(r =>
+    r.Family &&
+    r.Role &&
+    r.Level &&
+    r.Skill &&
+    Number.isFinite(r.Expected) &&
+    Number.isFinite(r.Current)
+  );
+
+  populateFilters();
+  render();
+}
+
+function populateFilters() {
+  const families = [...new Set(rawData.map(r => r.Family))];
+  const roles = [...new Set(rawData.map(r => r.Role))];
+
+  const familyFilter = document.getElementById('familyFilter');
+  const roleFilter = document.getElementById('roleFilter');
+
+  familyFilter.innerHTML = '<option value="All">All Families</option>';
+  roleFilter.innerHTML = '<option value="All">All Roles</option>';
+
+  families.forEach(f => familyFilter.innerHTML += `<option value="${f}">${f}</option>`);
+  roles.forEach(r => roleFilter.innerHTML += `<option value="${r}">${r}</option>`);
+}
+
+function getFilteredData() {
+  const familyVal = document.getElementById('familyFilter').value;
+  const roleVal = document.getElementById('roleFilter').value;
+  return rawData.filter(r =>
+    (familyVal === 'All' || r.Family === familyVal) &&
+    (roleVal === 'All' || r.Role === roleVal)
+  );
+}
+
+function render() {
+  renderTable();
+  renderReadiness();
+  renderInsights();
+  renderLearning();
+}
+
+function renderTable() {
+  const data = getFilteredData();
+  const tbody = document.querySelector('#dataTable tbody');
+  tbody.innerHTML = '';
+
+  data.forEach(r => {
+    const actualIndex = rawData.indexOf(r);
+    let cls = r.Gap >= 2 ? 'high-gap' : r.Gap === 1 ? 'medium-gap' : 'low-gap';
+
+    let currentDropdown = `<select onchange="updateCurrent(${actualIndex}, this.value)">`;
+    for(let i=1;i<=5;i++){
+      currentDropdown += `<option value="${i}" ${r.Current===i?'selected':''}>${i}</option>`;
+    }
+    currentDropdown += `</select>`;
+
+    let weightDropdown = `<select onchange="updateWeight(${actualIndex}, this.value)">`;
+    for(let i=1;i<=3;i++){
+      weightDropdown += `<option value="${i}" ${r.Weight===i?'selected':''}>${i}</option>`;
+    }
+    weightDropdown += `</select>`;
+
+    tbody.innerHTML += `
+      <tr>
+        <td>${r.Family}</td>
+        <td>${r.Role}</td>
+        <td>${r.Level}</td>
+        <td>${r.Skill}</td>
+        <td>${weightDropdown}</td>
+        <td>${r.Expected}</td>
+        <td>${currentDropdown}</td>
+        <td class="${cls}">${r.Gap}</td>
+      </tr>`;
+  });
+}
+
+function updateCurrent(index, val){
+  rawData[index].Current = Number(val);
+  rawData[index].Gap = rawData[index].Expected - rawData[index].Current;
+  render();
+}
+
+function updateWeight(index, val){
+  rawData[index].Weight = Number(val);
+  render();
+}
+
+function renderReadiness() {
+  const data = getFilteredData();
+  const tbody = document.querySelector('#readinessTable tbody');
+  tbody.innerHTML = '';
+
+  const grouped = {};
+  data.forEach(r => {
+    const key = r.Family + '|' + r.Role;
+    if (!grouped[key]) grouped[key] = {f:r.Family,r:r.Role,e:0,c:0};
+    grouped[key].e += r.Expected * r.Weight;
+    grouped[key].c += r.Current * r.Weight;
+  });
+
+  Object.values(grouped).forEach(g => {
+    let pct = Math.round((g.c/g.e)*100);
+    tbody.innerHTML += `<tr><td>${g.f}</td><td>${g.r}</td><td class="kpi">${pct}%</td></tr>`;
+  });
+}
+
+function renderInsights() {
+  const data = getFilteredData();
+  const container = document.getElementById('insights');
+  const sorted = [...data].sort((a,b)=>(b.Gap*b.Weight)-(a.Gap*a.Weight));
+  const top = sorted.slice(0,5);
+
+  let html = '<b>Top Impact Gaps:</b><br>';
+  top.forEach(r => {
+    if(r.Gap > 0) html += `<span class="tag">${r.Role}: ${r.Skill} (Impact ${r.Gap*r.Weight})</span>`;
+  });
+
+  html += '<br><br><b>Recommended Actions:</b><ul>';
+  top.forEach(r => {
+    if (r.Gap > 0) html += `<li>Prioritize <b>${r.Skill}</b> for <b>${r.Role}</b> (high impact)</li>`;
+  });
+  html += '</ul>';
+
+  container.innerHTML = html;
+}
+
+function renderLearning() {
+  const data = getFilteredData();
+  const container = document.getElementById('learning');
+  const roleMap = {};
+
+  data.forEach(r => {
+    if (r.Gap > 0 && skillToTraining[r.Skill]) {
+      if (!roleMap[r.Role]) roleMap[r.Role] = [];
+      roleMap[r.Role].push(...skillToTraining[r.Skill]);
+    }
+  });
+
+  let html = '';
+  Object.keys(roleMap).forEach(role => {
+    html += `<b>${role}</b><ul>`;
+    const uniqueTrainings = [...new Set(roleMap[role])];
+    uniqueTrainings.forEach(t => {
+      html += `<li>${t}</li>`;
+    });
+    html += '</ul>';
+  });
+
+  container.innerHTML = html || 'No training needed — all roles at target capability.';
+}
+
+function generateSummary(){
+  const data = getFilteredData();
+  const textarea = document.getElementById('execSummary');
+  if(data.length === 0){
+    textarea.value = 'No data loaded.';
+    return;
+  }
+
+  const sorted = [...data].sort((a,b)=>(b.Gap*b.Weight)-(a.Gap*a.Weight));
+  const top = sorted.filter(r=>r.Gap>0).slice(0,3);
+
+  const grouped = {};
+  data.forEach(r => {
+    const key = r.Role;
+    if (!grouped[key]) grouped[key] = {e:0,c:0};
+    grouped[key].e += r.Expected * r.Weight;
+    grouped[key].c += r.Current * r.Weight;
+  });
+
+  let lowestRole = null;
+  let lowestScore = Infinity;
+  Object.entries(grouped).forEach(([role,val]) => {
+    const score = (val.c/val.e)*100;
+    if(score < lowestScore){
+      lowestScore = score;
+      lowestRole = role;
+    }
+  });
+
+  let summary = 'KEY FINDINGS:\n';
+  summary += `- Lowest readiness role: ${lowestRole} (${Math.round(lowestScore)}%)\n`;
+  top.forEach(t => {
+    summary += `- High impact gap: ${t.Role} - ${t.Skill} (Impact ${t.Gap*t.Weight})\n`;
+  });
+
+  summary += '\nRECOMMENDATIONS:\n';
+  top.forEach(t => {
+    summary += `- Prioritize ${t.Skill} training for ${t.Role}\n`;
+  });
+
+  summary += '\nNEXT STEPS:\n';
+  summary += '- Allocate training resources to high-impact gaps\n';
+  summary += '- Reassess readiness after training cycle\n';
+
+  textarea.value = summary;
+}
+
+function toggleHowToUse(){
+  const panel = document.getElementById('howToUsePanel');
+  panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+}
+
+async function copySummary(){
+  const textarea = document.getElementById('execSummary');
+  const text = textarea.value || '';
+  if (!text) return;
+
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+    } else {
+      textarea.select();
+      textarea.setSelectionRange(0, textarea.value.length);
+      document.execCommand('copy');
+    }
+  } catch (err) {
+    textarea.select();
+    textarea.setSelectionRange(0, textarea.value.length);
+    document.execCommand('copy');
+  }
+}
+</script>
+
+</body>
+</html>
